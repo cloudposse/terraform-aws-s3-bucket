@@ -171,6 +171,24 @@ usage: |-
   ```
 
 
+  The lifecycle transition default is `all_storage_classes_128K`. To allow objects smaller than 128 KB
+  to transition to S3 Glacier Flexible Retrieval or S3 Glacier Deep Archive, set
+  `transition_default_minimum_object_size = "varies_by_storage_class"` on the module:
+
+  ```hcl
+  module "s3_bucket" {
+    source = "cloudposse/s3-bucket/aws"
+    # Cloud Posse recommends pinning every module to a specific version
+    # version = "x.x.x"
+    name                                  = "app"
+    transition_default_minimum_object_size = "varies_by_storage_class"
+    lifecycle_configuration_rules         = local.lifecycle_configuration_rules
+  }
+  ```
+
+  This setting only applies when lifecycle rules are configured and does not add transition actions
+  or affect expiration actions. Explicit object size filters take precedence over this default.
+
   Allowing specific principal ARNs to perform actions on the bucket:
 
   ```hcl

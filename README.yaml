@@ -172,7 +172,10 @@ usage: |-
 
 
   The lifecycle transition default is `all_storage_classes_128K`. To allow objects smaller than 128 KB
-  to transition, set `transition_default_minimum_object_size = "varies_by_storage_class"` on the module:
+  to transition to Glacier Flexible Retrieval (`GLACIER`) or Glacier Deep Archive (`DEEP_ARCHIVE`),
+  set `transition_default_minimum_object_size = "varies_by_storage_class"` on the module.
+  The IA-only rules above still exclude objects smaller than 128 KB; configure a `GLACIER` or
+  `DEEP_ARCHIVE` transition to use this behavior. The following shows how to pass the setting:
 
   ```hcl
   module "s3_bucket" {

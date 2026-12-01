@@ -36,6 +36,8 @@ module "s3_bucket" {
   restrict_public_buckets       = var.restrict_public_buckets
   minimum_tls_version           = var.minimum_tls_version
 
+  transition_default_minimum_object_size = var.transition_default_minimum_object_size
+
   access_key_enabled      = var.access_key_enabled
   store_access_key_in_ssm = var.store_access_key_in_ssm
   ssm_base_path           = "/${module.this.id}"

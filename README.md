@@ -150,6 +150,23 @@ locals {
 ```
 
 
+The lifecycle transition default is `all_storage_classes_128K`. To allow objects smaller than 128 KB
+to transition, set `transition_default_minimum_object_size = "varies_by_storage_class"` on the module:
+
+```hcl
+module "s3_bucket" {
+  source = "cloudposse/s3-bucket/aws"
+  # Cloud Posse recommends pinning every module to a specific version
+  # version = "x.x.x"
+  name                                  = "app"
+  transition_default_minimum_object_size = "varies_by_storage_class"
+  lifecycle_configuration_rules         = local.lifecycle_configuration_rules
+}
+```
+
+This setting only applies when lifecycle rules are configured and does not add transition actions
+or affect expiration actions. Explicit object size filters take precedence over this default.
+
 Allowing specific principal ARNs to perform actions on the bucket:
 
 ```hcl
@@ -315,6 +332,7 @@ module "s3_bucket" {
 | <a name="input_tags"></a> [tags](#input\_tags) | Additional tags (e.g. `{'BusinessUnit': 'XYZ'}`).<br/>Neither the tag keys nor the tag values will be modified by this module. | `map(string)` | `{}` | no |
 | <a name="input_tenant"></a> [tenant](#input\_tenant) | ID element \_(Rarely used, not included by default)\_. A customer identifier, indicating who this instance of a resource is for | `string` | `null` | no |
 | <a name="input_transfer_acceleration_enabled"></a> [transfer\_acceleration\_enabled](#input\_transfer\_acceleration\_enabled) | Set this to `true` to enable S3 Transfer Acceleration for the bucket.<br/>Note: When this is set to `false` Terraform does not perform drift detection<br/>and will not disable Transfer Acceleration if it was enabled outside of Terraform.<br/>To disable it via Terraform, you must set this to `true` and then to `false`.<br/>Note: not all regions support Transfer Acceleration. | `bool` | `false` | no |
+| <a name="input_transition_default_minimum_object_size"></a> [transition\_default\_minimum\_object\_size](#input\_transition\_default\_minimum\_object\_size) | Default minimum object size for lifecycle transitions. Set to `varies_by_storage_class` to allow objects smaller than 128 KB to transition to Glacier Flexible Retrieval or Glacier Deep Archive. Explicit object size filters take precedence. Does not affect expiration actions. | `string` | `"all_storage_classes_128K"` | no |
 | <a name="input_user_enabled"></a> [user\_enabled](#input\_user\_enabled) | Set to `true` to create an IAM user with permission to access the bucket | `bool` | `false` | no |
 | <a name="input_user_permissions_boundary_arn"></a> [user\_permissions\_boundary\_arn](#input\_user\_permissions\_boundary\_arn) | Permission boundary ARN for the IAM user created to access the bucket. | `string` | `null` | no |
 | <a name="input_versioning_enabled"></a> [versioning\_enabled](#input\_versioning\_enabled) | A state of versioning. Versioning is a means of keeping multiple variants of an object in the same bucket | `bool` | `true` | no |
@@ -401,7 +419,7 @@ Check out these related projects.
 > - **Customer Workshops.** Engage with our team in weekly workshops, gaining insights and strategies to continuously improve and innovate.
 >
 > <a href="https://cpco.io/commercial-support?utm_source=github&utm_medium=readme&utm_campaign=cloudposse/terraform-aws-s3-bucket&utm_content=commercial_support"><img alt="Request Quote" src="https://img.shields.io/badge/request%20quote-success.svg?style=for-the-badge"/></a>
-> 
+>
 </details>
 
 ## ✨ Contributing
@@ -444,15 +462,15 @@ Setup dependencies:
 
 To run tests:
 
-- Run all tests:  
+- Run all tests:
   ```sh
   atmos test run
   ```
-- Clean up test artifacts:  
+- Clean up test artifacts:
   ```sh
   atmos test clean
   ```
-- Explore additional test options:  
+- Explore additional test options:
   ```sh
   atmos test --help
   ```

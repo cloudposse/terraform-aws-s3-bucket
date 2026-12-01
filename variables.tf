@@ -145,6 +145,18 @@ variable "minimum_tls_version" {
   description = "Set the minimum TLS version for in-transit traffic"
 }
 
+variable "transition_default_minimum_object_size" {
+  type        = string
+  default     = "all_storage_classes_128K"
+  description = "Default minimum object size for lifecycle transitions. Set to `varies_by_storage_class` to allow objects smaller than 128 KB to transition to Glacier Flexible Retrieval or Glacier Deep Archive. Explicit object size filters take precedence. Does not affect expiration actions."
+  nullable    = false
+
+  validation {
+    condition     = contains(["all_storage_classes_128K", "varies_by_storage_class"], var.transition_default_minimum_object_size)
+    error_message = "Valid values are all_storage_classes_128K and varies_by_storage_class."
+  }
+}
+
 variable "lifecycle_configuration_rules" {
   type = list(object({
     enabled = optional(bool, true)

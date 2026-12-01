@@ -63,6 +63,12 @@ variable "lifecycle_rules" {
   description = "A list of lifecycle rules."
 }
 
+variable "transition_default_minimum_object_size" {
+  type        = string
+  default     = null
+  description = "Default minimum object size for lifecycle transitions."
+}
+
 variable "lifecycle_configuration_rules" {
   type = list(object({
     enabled = bool
